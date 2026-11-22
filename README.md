@@ -79,16 +79,19 @@ Look in the `enlivener.h` file for a string constant called `SYNTH_EXECUTABLE`. 
 ## 🚀 Running It
 
 ```bash
-enlivener drums.wav b120 100 100
+enlivener drums.wav b120 7x[1-500]
 ```
 
 Where `drums.wav` is a precisely trimmed drum track at the desired tempo. Short loops provide optimal stability, though extended tracks are supported. The `b120` parameter dictates the execution tempo; replace `120` with any integer from 90 to 240 BPM. The optional trailing integers define volume scaling for the bass and drum outputs, respectively, ranging from 0 to 100.
 
-(60-89 available but whole notes not applied at that tempo due to breakage)
 
 Also, if the drum track name has a number from 120 to 240 embedded in it, Enlivener will take that to mean that the drum track is at that bpm and if a different value is specified by b### on the command line, it will run a simple stretch/squash algorithm to make the drum track fit the requested tempo.
 
 If you find the app is running, displaying the "Ok, start playing" message but not responding to the guitar, and you know the "mic" (guitar) is not muted or anything like that, go to your pulse mixer and try adjusting something called "enlivener analysis."  I've got my sound card input (guitar) almost pegged, and the "enlivener analysis" slider at about 3/4.
+
+"8x1-500" means volume controls, like 60 130 240 etc, up to eight of them.  The first one is for the drums, the second for the bass, the next five for other synth voices, and the last is a master volume.  100 is volume neutral to the input.  Clipping distortion is provided for higher values if needed.
+
+
 ## 📜 On Myself and Why I'm Doing This
 
 I was mostly a construction worker during my working life and just happen to know C from reading K&R in 1991, and having that as a hobby since then, being as I also have been Linuxing since 94, starting with Slackware. That's about all I have in common with my idea of the usual folks in the general developer community. I'm not really culturally like you guys. I'm probably not going to be interested in talking about things like K&R styling or whatever departures I've made from conventions I don't even know about.  I had a thing that I thought would be fun for everyone so here it is.  That's it.  Do what you will now but I'm going back to playing guitar.

@@ -28,6 +28,12 @@
 
 #define	SYNTH_EXECUTABLE	"./enlivener-synth"
 
+#define	FILL_SHARPEN_FLOOR	12
+#define	FILL_SHARPEN_PAD	12
+
+#define	FILL_SHARPEN_PERCENT_PAD	35
+#define	FILL_SHARPEN_PERCENT_FLOOR	5
+
 #define	stereoL(x)	((x)*2)
 #define stereoR(x)	(((x)*2)+1)
 
@@ -320,7 +326,10 @@ typedef struct {
 } FRONT_INFO;
 
 typedef struct {
+	short	*source[12];
+	short	*sharp[12];
 	short	*samples[12];
+//	int	period;
 //	int	position_l[12];
 //	int	position_r[12];
 //	int 	phase_cur_left;

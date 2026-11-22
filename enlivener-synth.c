@@ -221,6 +221,8 @@ int		prev_tones[3];
 
 long		advance_samples;
 
+int		fill_period[12];
+
 // function declarations
 void		set_icing();
 void		set_note_entry();
@@ -251,6 +253,113 @@ void		place_backup_fill();
 void		place_backup_note();
 void		place_backup_sequence();
 void		channel_mix();
+void		fill_sharpen();
+
+void fill_sharpen(note)
+int	note;
+{
+int	c;
+
+int	square_skip;
+int	tri_skip;
+int	sine_skip;
+int	cos_skip;
+
+int	square_index;
+int	tri_index;
+int	sine_index;
+int	cos_index;
+
+int	square_percent;
+int	tri_percent;
+int	sine_percent;
+int	cos_percent;
+
+int	sample_int;
+
+	square_index=0;
+	tri_index=0;
+	sine_index=0;
+	cos_index=0;	
+
+	square_skip=(rand()%FILL_SHARPEN_PAD)+FILL_SHARPEN_FLOOR;
+	tri_skip=(rand()%FILL_SHARPEN_PAD)+FILL_SHARPEN_FLOOR;
+	sine_skip=(rand()%FILL_SHARPEN_PAD)+FILL_SHARPEN_FLOOR;
+	cos_skip=(rand()%FILL_SHARPEN_PAD)+FILL_SHARPEN_FLOOR;
+	
+	for(c=0;c<FILL_SUSTAIN*SINE_HALF;c++) {
+		if(c%square_skip) {
+			fill[FILL_SQUARE].sharp[note][square_index]=
+				fill[FILL_SQUARE].source[note][c];
+			++square_index;
+		}
+		if(c%tri_skip) {
+			fill[FILL_TRIANGLE].sharp[note][tri_index]=
+				fill[FILL_TRIANGLE].source[note][c];
+			++tri_index;
+		}
+		if(c%sine_skip) {
+			fill[FILL_SINE].sharp[note][sine_index]=
+				fill[FILL_SINE].source[note][c];
+			++sine_index;
+		}
+		if(c%cos_skip) {
+			fill[FILL_COSINE].sharp[note][cos_index]=
+				fill[FILL_COSINE].source[note][c];
+			++cos_index;
+		}
+	}		
+
+	square_percent=
+	(rand()%FILL_SHARPEN_PERCENT_PAD)+FILL_SHARPEN_PERCENT_FLOOR;
+
+	tri_percent=(rand()%FILL_SHARPEN_PERCENT_PAD)+FILL_SHARPEN_PERCENT_FLOOR;
+
+	sine_percent=(rand()%FILL_SHARPEN_PERCENT_PAD)+FILL_SHARPEN_PERCENT_FLOOR;
+
+	cos_percent=
+	(rand()%FILL_SHARPEN_PERCENT_PAD)+FILL_SHARPEN_PERCENT_FLOOR;
+
+	for(c=0;c<FILL_SUSTAIN*SINE_HALF;c++) {
+		
+		if(c<square_index) {
+			sample_int=fill[FILL_SQUARE].source[note][c];
+			sample_int+=fill[FILL_SQUARE].sharp[note][c];
+			if(sample_int>32767)sample_int=32767;
+			if(sample_int<-32768)sample_int=-32768;
+			fill[FILL_SQUARE].samples[note][c]=sample_int;
+		} else fill[FILL_SQUARE].samples[note][c]=
+			sample_int=fill[FILL_SQUARE].source[note][c];
+
+		if(c<tri_index) {
+			sample_int=fill[FILL_TRIANGLE].source[note][c];
+			sample_int+=fill[FILL_TRIANGLE].sharp[note][c];
+			if(sample_int>32767)sample_int=32767;
+			if(sample_int<-32768)sample_int=-32768;
+			fill[FILL_TRIANGLE].samples[note][c]=sample_int;
+		} else fill[FILL_TRIANGLE].samples[note][c]=
+			sample_int=fill[FILL_TRIANGLE].source[note][c];
+
+		if(c<sine_index) {
+			sample_int=fill[FILL_SINE].source[note][c];
+			sample_int+=fill[FILL_SINE].sharp[note][c];
+			if(sample_int>32767)sample_int=32767;
+			if(sample_int<-32768)sample_int=-32768;
+			fill[FILL_SINE].samples[note][c]=sample_int;
+		} else fill[FILL_SINE].samples[note][c]=
+			sample_int=fill[FILL_SINE].source[note][c];
+
+		if(c<cos_index) {
+			sample_int=fill[FILL_COSINE].source[note][c];
+			sample_int+=fill[FILL_COSINE].sharp[note][c];
+			if(sample_int>32767)sample_int=32767;
+			if(sample_int<-32768)sample_int=-32768;
+			fill[FILL_COSINE].samples[note][c]=sample_int;
+		} else fill[FILL_COSINE].samples[note][c]=
+			sample_int=fill[FILL_COSINE].source[note][c];
+			
+	}
+}
 
 void channel_mix(buf,len)
 short	*buf;
@@ -326,6 +435,11 @@ int	cosine_peak_position;
 int	sine_level;
 int	cosine_level;
 
+int	square_off[3];
+int	tri_off[3];
+int	sine_off[3];
+int	cos_off[3];
+
 square_haas_l=(rand()%FILL_HAAS);
 square_haas_r=(rand()%FILL_HAAS);
 tri_haas_l=(rand()%FILL_HAAS);
@@ -338,6 +452,24 @@ tri_haas_r=(rand()%FILL_HAAS);
 	cosine_variance=FILL_COSINE_PEAK-FILL_COSINE_FLOOR;
 
 	fill_waves_on=true;
+
+for(note=0;note<3;note++) {
+if(top_tones[note]==-1)continue;
+square_off[note]=(rand()%(fill_period[top_tones[note]]/2))
++(fill_period[top_tones[note]]/2);
+tri_off[note]=(rand()%(fill_period[top_tones[note]]/2))
++(fill_period[top_tones[note]]/2);
+sine_off[note]=(rand()%(fill_period[top_tones[note]]/2))
++(fill_period[top_tones[note]]/2);
+cos_off[note]=(rand()%(fill_period[top_tones[note]]/2))
++(fill_period[top_tones[note]]/2);
+
+}
+
+for(note=0;note<3;note++) {
+	if(top_tones[note]==-1)continue;
+	fill_sharpen(top_tones[note]);
+}
 		
 //	printf("\n\n%d %d %d\n",top_tones[0],top_tones[1],top_tones[2]);
 	for(c=0;c<FILL_PAN_SPAN*SINE_HALF;c++) {
@@ -390,17 +522,6 @@ if(note==2) {
 	if(abs(top_tones[1]-top_tones[2])<3) continue;
 }
 
-//putchar('\n');
-//putchar('\n');
-/////////
-
-//int	mynote;
-
-//if(c<(FILL_PAN_SPAN*SINE_HALF)) mynote=0;
-//else if(c<(FILL_PAN_SPAN*SINE_HALF)+(FILL_PAN_SPAN*SINE_QUARTER)) mynote=1;
-//else mynote=2;
-
-//if(note==mynote) {
 
 
 if((c%SINE_SIXTEENTH)==0) {
@@ -421,14 +542,16 @@ sine_level=((((FILL_PAN_SPAN*SINE_HALF)-sine_peak_position)
 		}
 		sine_level=(sine_level*front_info->vol[VOL_ROUNDER])/100;
 		
-		sample_int=fill[FILL_SINE].samples[top_tones[note]][c];
+		sample_int=fill[FILL_SINE].samples[top_tones[note]]
+		[c+sine_off[note]];
 		sample_int=(sample_int*sine_level)/32767;
 		sample_int+=buf[stereoL(c)];		
 		if(sample_int>32767)sample_int=32767;
 		if(sample_int<-32768)sample_int=-32768;	
 		buf[stereoL(c)]=sample_int;
 		
-		sample_int=fill[FILL_SINE].samples[top_tones[note]][c];
+		sample_int=fill[FILL_SINE].samples[top_tones[note]]
+		[c+sine_off[note]];
 		sample_int=(sample_int*sine_level)/32767;
 		sample_int+=buf[stereoR(c)];		
 		if(sample_int>32767)sample_int=32767;
@@ -449,14 +572,16 @@ cosine_level=((((FILL_PAN_SPAN*SINE_HALF)-cosine_peak_position)
 		}
 		cosine_level=(cosine_level*front_info->vol[VOL_ROUNDER])/100;
 		
-		sample_int=fill[FILL_COSINE].samples[top_tones[note]][c];
+		sample_int=fill[FILL_COSINE].samples[top_tones[note]]
+		[c+cos_off[note]];
 		sample_int=(sample_int*cosine_level)/32767;
 		sample_int+=buf[stereoL(c)];		
 		if(sample_int>32767)sample_int=32767;
 		if(sample_int<-32768)sample_int=-32768;	
 		buf[stereoL(c)]=sample_int;
 		
-		sample_int=fill[FILL_COSINE].samples[top_tones[note]][c];
+		sample_int=fill[FILL_COSINE].samples[top_tones[note]]
+		[c+cos_off[note]];
 		sample_int=(sample_int*cosine_level)/32767;
 		sample_int+=buf[stereoR(c)];		
 		if(sample_int>32767)sample_int=32767;
@@ -466,8 +591,10 @@ cosine_level=((((FILL_PAN_SPAN*SINE_HALF)-cosine_peak_position)
 }
 
 ///////////		
+//sample_int=0;
 
-	sample_int=fill[FILL_SQUARE].samples[top_tones[note]][c];
+	sample_int=fill[FILL_SQUARE].samples[top_tones[note]]
+	[c+square_off[note]];
 	sample_int=(sample_int*square_level_l)/32767;
 
 //printf("%d ",sample_int);
@@ -477,7 +604,8 @@ cosine_level=((((FILL_PAN_SPAN*SINE_HALF)-cosine_peak_position)
 	buf[stereoL(c+square_haas_l)]=sample_int;
 
 		
-	sample_int=fill[FILL_SQUARE].samples[top_tones[note]][c];
+	sample_int=fill[FILL_SQUARE].samples[top_tones[note]]
+	[c+square_off[note]];
 	sample_int=(sample_int*square_level_r)/32767;
 //printf("%d ",sample_int);
 	sample_int+=buf[stereoR(c+square_haas_r)];
@@ -487,7 +615,8 @@ cosine_level=((((FILL_PAN_SPAN*SINE_HALF)-cosine_peak_position)
 
 
 	
-	sample_int=fill[FILL_TRIANGLE].samples[top_tones[note]][c];
+	sample_int=fill[FILL_TRIANGLE].samples[top_tones[note]]
+	[c+tri_off[note]];
 	sample_int=(sample_int*tri_level_l)/32767;
 //printf("%d ",sample_int);
 	sample_int+=buf[stereoL(c+tri_haas_l)];
@@ -495,7 +624,8 @@ cosine_level=((((FILL_PAN_SPAN*SINE_HALF)-cosine_peak_position)
 	if(sample_int<-32768)sample_int=-32768;
 	buf[stereoL(c+tri_haas_l)]=sample_int;
 	
-	sample_int=fill[FILL_TRIANGLE].samples[top_tones[note]][c];
+	sample_int=fill[FILL_TRIANGLE].samples[top_tones[note]]
+	[c+tri_off[note]];
 	sample_int=(sample_int*tri_level_r)/32767;
 //printf("%d ",sample_int);
 	sample_int+=buf[stereoR(c+tri_haas_r)];
@@ -847,7 +977,7 @@ int	this_ice;
 	for(c=0;c<accents_count;c++) {
 		ice_tones[ice_tones_index]=accents[c];
 		ice_tones_index++;
-		have_this[c]=true;
+		have_this[c]=true; // sb [accents[c]]?
 	}
 	
 	for(c=0;c<3;c++) {
@@ -3333,7 +3463,9 @@ int	t_index;
 		period=((double)rate)/frequency;
 		
 		step=(2*M_PI)/period;
-		
+
+		fill_period[note]=period;
+				
 	fill[FILL_SQUARE].samples[note]=
 	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
 	
@@ -3345,50 +3477,97 @@ int	t_index;
 	
 	fill[FILL_COSINE].samples[note]=
 	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+//
+	fill[FILL_SQUARE].source[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+	
+	fill[FILL_TRIANGLE].source[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
 
+	fill[FILL_SINE].source[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+	
+	fill[FILL_COSINE].source[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+	
+//	
+	fill[FILL_SQUARE].sharp[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+	
+	fill[FILL_TRIANGLE].sharp[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+
+	fill[FILL_SINE].sharp[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+	
+	fill[FILL_COSINE].sharp[note]=
+	malloc(FILL_SUSTAIN*SINE_HALF*sizeof(short));
+	
 		for(s_index=0;s_index<FILL_SUSTAIN*SINE_HALF;s_index++) {
 		
 			my_sin=sin(angle);
 			my_cos=cos(angle);
 			
-		fill[FILL_SINE].samples[note][s_index]=
+		fill[FILL_SINE].source[note][s_index]=
 		(short)(my_sin*32767);
 		
-		fill[FILL_COSINE].samples[note][s_index]=
+		fill[FILL_COSINE].source[note][s_index]=
 		(short)(my_cos*32767);
 		
-		fill[FILL_SQUARE].samples[note][s_index]=(my_sin>0)?
+		fill[FILL_SQUARE].source[note][s_index]=(my_sin>0)?
 		FILL_LEVEL:
 		FILL_LEVEL*-1;
 		
-if(s_index<(((int)period/4))) {
+//fill[FILL_SQUARE].source[note][s_index]=0;
+//		fill[FILL_TRIANGLE].source[note][s_index]=0;
+		
+if(s_index<=(((int)period/4))) {
 
-fill[FILL_TRIANGLE].samples[note][s_index]=
+fill[FILL_TRIANGLE].source[note][s_index]=
 (FILL_LEVEL*s_index)/(((int)period/4));
 
-fill[FILL_TRIANGLE].samples[note][((((int)period)/2)-s_index)-1]=
-fill[FILL_TRIANGLE].samples[note][s_index];
+fill[FILL_TRIANGLE].source[note][((((int)period)/2)-s_index)-1]=
+fill[FILL_TRIANGLE].source[note][s_index];
 
-fill[FILL_TRIANGLE].samples[note][s_index+(((int)period)/2)]=
-fill[FILL_TRIANGLE].samples[note][s_index]*-1;
+fill[FILL_TRIANGLE].source[note][s_index+(((int)period)/2)]=
+fill[FILL_TRIANGLE].source[note][s_index]*-1;
 
-fill[FILL_TRIANGLE].samples[note][(((int)period)-s_index)-1]=
-fill[FILL_TRIANGLE].samples[note][s_index]*-1;
+fill[FILL_TRIANGLE].source[note][(((int)period)-s_index)-1]=
+fill[FILL_TRIANGLE].source[note][s_index]*-1;
 
-} else if(fill[FILL_SQUARE].samples[note][s_index]>
-fill[FILL_SQUARE].samples[note][s_index-1]) {
+} else if(fill[FILL_SQUARE].source[note][s_index]>
+fill[FILL_SQUARE].source[note][s_index-1]) {
 
 	for(t_index=0;t_index<((int)period)&&
 	((t_index+s_index)<FILL_SUSTAIN*SINE_HALF);t_index++)
-	fill[FILL_TRIANGLE].samples[note][t_index+s_index]=
-	fill[FILL_TRIANGLE].samples[note][t_index];
+	fill[FILL_TRIANGLE].source[note][t_index+s_index]=
+	fill[FILL_TRIANGLE].source[note][t_index];
 	
 	}
-	
+
 	angle+=step;
 	if(angle>=(2*M_PI))angle-=(2*M_PI);
 	}
+	
+int	i_period;
+int	sample_int;
+
+i_period=(int)period;
+
+for(t_index=0;t_index<(FILL_SUSTAIN*SINE_HALF);t_index++) {
+	sample_int=t_index%i_period;
+	sample_int=(sample_int*t_index)/i_period;
+//	if(sample_int>65535)sample_int=65535;
+//	if(sample_int<0)sample_int=0;
+	sample_int-=32768;
+	sample_int=(sample_int*(FILL_LEVEL/2))/32768;
+	if(sample_int>32767)sample_int=32767;
+	if(sample_int<-32768)sample_int=-32768;
+	fill[FILL_SQUARE].source[note][t_index]=sample_int;
+}
 	}
+
+
 /*	
 	int c;
 	
@@ -3664,7 +3843,7 @@ int	sample_join;
 int	l_haas;
 int	r_haas;
 
-//int	level;
+	
 
 	for(c=0;c<SINE_SIXTEENTH;c++) {
 	
@@ -3730,7 +3909,9 @@ int	step;
 	step=18;
 	
 	for(c=0;step>0;c+=step) {
-		place_backup_note(tone,&(buf[c]));
+		place_backup_note(
+		accents_count?accents[(c%accents_count)]
+		:tone,&(buf[c]));
 		--step;
 	}
 		

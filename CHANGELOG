@@ -98,3 +98,13 @@ Not the greatest descriptions to be sure but you can find out experimentally whi
 
 --push was here
 
+Changed the "fill rough" voice so it would use a sawtooth instead of a square.
+It's still called square though because I didn't change it.  Oh well.  Whatever.  Trans squares are squares.  ;)
+
+Changed all the fill voices so they'd be mixed with a sort of detuned version of
+themselves.  The detuning is done by skipping samples here and there rather than reshaping the whole wave.
+
+Current version demo: https://youtu.be/VMnSzHSvNt0
+
+--push was here
+
