@@ -3456,7 +3456,7 @@ int	t_index;
 
 	for(note=0;note<12;note++) {
 	
-		frequency=musical_tones[note+36];
+		frequency=4*musical_tones[note+12];
 		
 		angle=0;
 		
