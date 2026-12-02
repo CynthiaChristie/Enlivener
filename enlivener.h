@@ -37,6 +37,8 @@
 #define	stereoL(x)	((x)*2)
 #define stereoR(x)	(((x)*2)+1)
 
+#define FLANGE_COEFFICIENT	87
+
 #define FILL_SQUARE	0
 #define FILL_TRIANGLE	1
 #define FILL_SINE	2
@@ -59,6 +61,10 @@
 #define FILL_HAAS	48
 
 #define BACKUP_HAAS	36
+
+#define BWIT_HAAS	24
+
+#define	BWIT_CHANCE	3
 
 #define	MID_LEVEL	1792
 
@@ -218,7 +224,8 @@
 #define	VOL_BEEP	5	// "mid"
 #define	VOL_BIP		6	// "backup"
 #define	VOL_SBEND	7
-#define	VOL_MAX		8
+#define VOL_BWIT	8
+#define	VOL_MAX		9
 
 #define BEEP_DISTORTER	128
 

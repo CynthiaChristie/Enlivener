@@ -108,6 +108,8 @@ MID	mid[12];
 
 short	*sbend[12];
 
+short	*bwit[12];
+
 // The table below is where I worked out what the "key_mask" array of shorts
 // would have to look like.  You can see where the binary number on the
 // left represents the minor scale of the note indicated, where the leftmost
@@ -257,6 +259,141 @@ void		channel_mix();
 void		fill_sharpen();
 void		sbend_init();
 void		set_sbend();
+void		bwit_init();
+void		bwit_place();
+void		bwit_sequence();
+
+void bwit_sequence(top_tones,buf)
+int	*top_tones;
+short	*buf;
+{
+int	c;
+
+	for(c=0;c<4;c++) if((rand()%BWIT_CHANCE)==0)
+	bwit_place(top_tones,&(buf[c*SINE_EIGHTH*2]));
+}
+
+void bwit_place(top_tones,buf)
+int	*top_tones;
+short	*buf;
+{
+int	sample_int;
+int	l_haas;
+int	r_haas;
+int	s_index;
+
+int	note;
+
+	if(
+	
+		(top_tones[0]==-1) &&
+		(top_tones[1]==-1) &&
+		(top_tones[2]==-1)) return;
+			
+	while((note=top_tones[rand()%3])==-1);
+	
+	
+
+	l_haas=rand()%BWIT_HAAS;
+	r_haas=rand()%BWIT_HAAS;
+	
+	for(s_index=0;s_index<SINE_EIGHTH;s_index++) {
+	
+		sample_int=bwit[note][s_index];
+		
+		sample_int+=buf[stereoL(s_index+l_haas)];
+		
+		if(sample_int>32767)sample_int=32767;
+		if(sample_int<-32768)sample_int=-32768;		
+
+		buf[stereoL(s_index+l_haas)]=sample_int;
+		
+		
+		sample_int=bwit[note][s_index];
+		
+		sample_int+=buf[stereoR(s_index+r_haas)];
+		
+		if(sample_int>32767)sample_int=32767;
+		if(sample_int<-32768)sample_int=-32768;		
+
+		buf[stereoR(s_index+r_haas)]=sample_int;
+		
+			
+	}
+}
+
+void bwit_init()
+{
+int	note;
+
+short	*base;
+short	*flange;
+short	*oct2;
+
+int	s_index;
+
+int	sample_int;
+
+int	diff;
+
+double	freq_base;
+double	freq_flange;
+
+	base=malloc(SINE_EIGHTH*sizeof(short));
+	flange=malloc(SINE_EIGHTH*sizeof(short));
+
+// void make_waves(freq1,freq2,sine_buf,dur,type)
+	
+	for(note=0;note<12;note++) {
+
+		freq_base=musical_tones[note+12]*4;
+		freq_flange=(freq_base*FLANGE_COEFFICIENT)/100;
+			
+		make_waves(freq_base,freq_base,
+		base,SINE_EIGHTH,WAVE_FUNDAMENTAL);
+		make_waves(freq_base,freq_flange,
+		flange,SINE_EIGHTH,WAVE_FUNDAMENTAL);
+
+		bwit[note]=malloc(SINE_EIGHTH*sizeof(short));
+		
+for(s_index=0;s_index<SINE_EIGHTH;s_index++) {
+
+	sample_int=base[s_index];
+	sample_int+=flange[s_index];
+
+
+	sample_int=(sample_int*s_index)/SINE_EIGHTH;
+//	sample_int/=3;
+	
+	if(sample_int>32767)sample_int=32767;
+	if(sample_int<-32768)sample_int=-32768;
+
+	if(sample_int>0) {
+		diff=32767-sample_int;
+		diff/=2;
+		sample_int+=diff;
+	} else if(sample_int<0) {
+		diff=-32768-sample_int;
+		diff/=2;
+		sample_int+=diff;
+	}	
+	
+	sample_int=(sample_int*front_info->vol[VOL_BWIT])/100;
+	
+	if(sample_int>32767)sample_int=32767;
+	if(sample_int<-32768)sample_int=-32768;
+	
+	bwit[note][s_index]=sample_int;
+}
+		
+	}
+	
+	
+	free(base);
+	free(flange);
+	
+}
+
 
 void set_sbend(top_tones,buf,level)
 int	*top_tones;
@@ -327,7 +464,7 @@ int	terminate;
 		buf[stereoR(c+r_haas)]=sample_join;
 	}
 	if((level<3)&&(rand()%2)) 
-	set_sbend(top_tones,&(buf[SINE_QUARTER]),level+1);
+	set_sbend(top_tones,&(buf[SINE_QUARTER*2]),level+1);
 }
 
 void sbend_init()
@@ -2641,6 +2778,7 @@ do_icing(audio,tones);
 
 if(rand()%2) set_sbend(tones,audio,0);
 			
+bwit_sequence(tones,audio);
 
 } else {
 	if(!(front_info->reached_end)) {	
@@ -2945,6 +3083,9 @@ pa_index_out = pa_simple_new(NULL,               // Use the default server.
 	mid_init();
 	
 	sbend_init();
+	
+	bwit_init();
+	
 	
 	audio=malloc(SYNTH_BUF_SIZE*2*sizeof(short));
 	bzero(audio,SYNTH_BUF_SIZE*2*sizeof(short));

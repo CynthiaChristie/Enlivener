@@ -90,7 +90,8 @@ char	*vol_label[] = {
 	"filler-smooth",
 	"mid-beep",
 	"mid-boop",
-	"s-bend" };
+	"s-bend",
+	"bwit" };
 	
 
 // the everything text buffer.  Called playcmd for historical reasons that are
@@ -353,7 +354,7 @@ struct sigaction sa;
 		
 	drum_arg=NULL;
 	found_bass_vol=false;
-	arg_limit=12;
+	arg_limit=13;
 	a_bpm=-1;
 //	actual_end=-1;
 /*
