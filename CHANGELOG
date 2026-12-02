@@ -108,3 +108,9 @@ Current version demo: https://youtu.be/VMnSzHSvNt0
 
 --push was here
 
+The previous had an indexing bug that was dealt with.
+
+Added a new voice, a warbly quarter note accent I called sbend.  New vol control added for it.
+
+You can hear it in this, https://youtu.be/yCJbKftMOrU, it's the new warbly sound.
+

@@ -79,7 +79,7 @@ Look in the `enlivener.h` file for a string constant called `SYNTH_EXECUTABLE`. 
 ## 🚀 Running It
 
 ```bash
-enlivener drums.wav b120 7x[1-500]
+enlivener drums.wav b120 9x[1-500]
 ```
 
 Where `drums.wav` is a precisely trimmed drum track at the desired tempo. Short loops provide optimal stability, though extended tracks are supported. The `b120` parameter dictates the execution tempo; replace `120` with any integer from 90 to 240 BPM. The optional trailing integers define volume scaling for the bass and drum outputs, respectively, ranging from 0 to 100.
@@ -89,7 +89,7 @@ Also, if the drum track name has a number from 120 to 240 embedded in it, Enlive
 
 If you find the app is running, displaying the "Ok, start playing" message but not responding to the guitar, and you know the "mic" (guitar) is not muted or anything like that, go to your pulse mixer and try adjusting something called "enlivener analysis."  I've got my sound card input (guitar) almost pegged, and the "enlivener analysis" slider at about 3/4.
 
-"8x1-500" means volume controls, like 60 130 240 etc, up to eight of them.  The first one is for the drums, the second for the bass, the next five for other synth voices, and the last is a master volume.  100 is volume neutral to the input.  Clipping distortion is provided for higher values if needed.
+"9x1-500" means volume controls, like 60 130 240 etc, up to nine of them.  The first one is for the drums, the second for the bass, the next six for other synth voices, and the last is a master volume.  100 is volume neutral to the input.  Clipping distortion is provided for higher values if needed.
 
 
 ## 📜 On Myself and Why I'm Doing This

@@ -106,6 +106,7 @@ FILL	fill[FILL_MAX];
 
 MID	mid[12];
 
+short	*sbend[12];
 
 // The table below is where I worked out what the "key_mask" array of shorts
 // would have to look like.  You can see where the binary number on the
@@ -254,6 +255,144 @@ void		place_backup_note();
 void		place_backup_sequence();
 void		channel_mix();
 void		fill_sharpen();
+void		sbend_init();
+void		set_sbend();
+
+void set_sbend(top_tones,buf,level)
+int	*top_tones;
+short	*buf;
+int	level;
+{
+int	note;
+
+int	l_haas;
+int	r_haas;
+
+int	c;
+
+int	sample_int;
+int	sample_join;
+
+int	terminate;
+
+//	printf("\n\ngetting sbend note\n");
+
+	if(
+	
+		(top_tones[0]==-1) &&
+		(top_tones[1]==-1) &&
+		(top_tones[2]==-1)) return;
+			
+	while((note=top_tones[rand()%3])==-1);
+	
+//	printf("got it\n");
+	
+	l_haas=rand()%SBEND_HAAS;
+	r_haas=rand()%SBEND_HAAS;
+
+	terminate=SINE_QUARTER-2;
+	
+	for(;;) {
+		if(sbend[note][terminate]==0)break;
+		if(	(sbend[note][terminate+1]>0) &&
+			(sbend[note][terminate-1]<0)) break;
+		if(	(sbend[note][terminate+1]<0) &&
+			(sbend[note][terminate-1]>0)) break;
+		if(terminate==1)break;
+		--terminate;
+	}
+
+	for(c=0;c<terminate;c++) {
+
+		sample_int=sbend[note][c];
+		
+		sample_int=sample_int*front_info->vol[VOL_SBEND];
+		sample_int/=100;
+		
+		sample_join=buf[stereoL(c+l_haas)];
+		sample_join+=sample_int;
+		
+		if(sample_join>32767)sample_join=32767;
+		if(sample_join<-32768)sample_join=-32768;
+		
+		buf[stereoL(c+l_haas)]=sample_join;
+		
+		
+		sample_join=buf[stereoR(c+r_haas)];
+		sample_join+=sample_int;
+		
+		if(sample_join>32767)sample_join=32767;
+		if(sample_join<-32768)sample_join=-32768;
+		
+		buf[stereoR(c+r_haas)]=sample_join;
+	}
+	if((level<3)&&(rand()%2)) 
+	set_sbend(top_tones,&(buf[SINE_QUARTER]),level+1);
+}
+
+void sbend_init()
+{
+int	note;
+
+short	*base;
+short	*oct;
+short	*oct2;
+
+int	s_index;
+
+int	sample_int;
+
+int	diff;
+
+	base=malloc(SINE_QUARTER*sizeof(short));
+	oct=malloc(SINE_QUARTER*sizeof(short));
+	oct2=malloc(SINE_QUARTER*sizeof(short));
+
+// void make_waves(freq1,freq2,sine_buf,dur,type)
+	
+	for(note=0;note<12;note++) {
+	
+		make_waves(musical_tones[note+12]*4,musical_tones[note+12]*4,
+		base,SINE_QUARTER,WAVE_FUNDAMENTAL);
+		make_waves(musical_tones[note+12]*4,musical_tones[note+12]*8,
+		oct,SINE_QUARTER,WAVE_FUNDAMENTAL);
+		make_waves(musical_tones[note+12]*4,musical_tones[note+12]*16,
+		oct2,SINE_QUARTER,WAVE_FUNDAMENTAL);
+
+		sbend[note]=malloc(SINE_QUARTER*sizeof(short));
+		
+for(s_index=0;s_index<SINE_QUARTER;s_index++) {
+
+	sample_int=base[s_index];
+	sample_int+=oct[s_index];
+	sample_int+=oct2[s_index];
+
+//	sample_int/=3;
+	
+	if(sample_int>32767)sample_int=32767;
+	if(sample_int<-32768)sample_int=-32768;
+
+	if(sample_int>0) {
+		diff=32767-sample_int;
+		diff/=2;
+		sample_int+=diff;
+	} else if(sample_int<0) {
+		diff=-32768-sample_int;
+		diff/=2;
+		sample_int+=diff;
+	}	
+	
+	sbend[note][s_index]=sample_int;
+}
+		
+	}
+	
+	
+	free(base);
+	free(oct);
+	free(oct2);
+	
+}
 
 void fill_sharpen(note)
 int	note;
@@ -2499,6 +2638,8 @@ if(tones[0]!=-1) {
 
 do_icing(audio,tones);
 // mute_previous(&(audio[SINE_QUARTER*4]));
+
+if(rand()%2) set_sbend(tones,audio,0);
 			
 
 } else {
@@ -2802,6 +2943,8 @@ pa_index_out = pa_simple_new(NULL,               // Use the default server.
 	fill_init();
 		
 	mid_init();
+	
+	sbend_init();
 	
 	audio=malloc(SYNTH_BUF_SIZE*2*sizeof(short));
 	bzero(audio,SYNTH_BUF_SIZE*2*sizeof(short));
@@ -3843,16 +3986,37 @@ int	sample_join;
 int	l_haas;
 int	r_haas;
 
-	
+int	d;	
 
-	for(c=0;c<SINE_SIXTEENTH;c++) {
+int	s_index;
+
 	
+	
+	for(c=0;c<SINE_SIXTEENTH;c++) {
+
+		sample_int=0;
+	
+		s_index=SINE_QUARTER-((c+1)*4);
+			
+		for(d=0;d<BEND_MAX;d++) {
+		
+			sample_int+=freq[tone]->quarter[d].fundamental[s_index];
+			sample_int+=freq[tone]->quarter[d].octave[s_index];
+			sample_int+=freq[tone]->quarter[d].third[s_index];
+			sample_int+=freq[tone]->quarter[d].fourth[s_index];
+			sample_int+=freq[tone]->quarter[d].fifth[s_index];
+			
+		}	
+		
+		sample_int/=BEND_MAX;
+
+/*	
 		sample_int=freq[tone]->quarter[0].fundamental[c*4];
 		sample_int+=freq[tone]->quarter[0].octave[c*4];
 		sample_int+=freq[tone]->quarter[0].third[c*4];
 		sample_int+=freq[tone]->quarter[0].fourth[c*4];
 		sample_int+=freq[tone]->quarter[0].fifth[c*4];
-
+*/
 		sample_int*=BEEP_DISTORTER;
 
 		if(sample_int>32767)sample_int=32767;

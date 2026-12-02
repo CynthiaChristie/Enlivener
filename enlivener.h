@@ -67,6 +67,8 @@
 #define MID_BASE	64
 #define MID_BOOST_MAX	128
 
+#define	SBEND_HAAS	32
+
 #define FILL_PHASE_MAX	4
 
 #define FILL_RESET	16
@@ -215,8 +217,8 @@
 #define	VOL_ROUNDER	4	// "fill" - sines and cosines
 #define	VOL_BEEP	5	// "mid"
 #define	VOL_BIP		6	// "backup"
-
-#define	VOL_MAX		7
+#define	VOL_SBEND	7
+#define	VOL_MAX		8
 
 #define BEEP_DISTORTER	128
 
